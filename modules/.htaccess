@@ -1,0 +1,4 @@
+# Modules directory: disable listing, allow access by subdirectories' own rules
+Options -Indexes
+
+

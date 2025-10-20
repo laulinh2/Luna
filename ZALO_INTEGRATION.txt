@@ -1,0 +1,137 @@
+========================================
+ZALO BOT - TÍCH HỢP HOÀN TẤT
+========================================
+
+📁 CẤU TRÚC MODULE:
+
+modules/zalo/
+  ├── config.php      → Cấu hình token & endpoint
+  ├── service.php     → Hàm sendzalo() chính
+  ├── .htaccess       → Bảo mật
+  └── USAGE.txt       → Hướng dẫn sử dụng
+
+zalo_webhook.php      → Webhook nhận User ID (tùy chọn)
+install/zalo_tables.sql → Database tables (tùy chọn)
+
+
+🚀 SỬ DỤNG TRONG CODE:
+
+<?php
+require_once 'modules/zalo/service.php';
+
+// GỬI TIN NHẮN ĐƠN GIẢN
+sendzalo('user_id', 'Xin chào!');
+
+// VỚI KIỂM TRA KẾT QUẢ
+if (sendzalo($userId, $message)) {
+    echo "✓ Gửi thành công!";
+} else {
+    echo "✗ Lỗi: " . zalo_get_last_error();
+}
+?>
+
+
+📄 VÍ DỤ: THÔNG BÁO VĂN BẢN ĐẾN
+
+Trong file: modules/incoming/upload_handler.php
+
+<?php
+// Sau khi upload văn bản thành công
+require_once __DIR__ . '/../zalo/service.php';
+
+$message = "📨 Văn bản đến mới\n\n";
+$message .= "Số: {$documentNumber}\n";
+$message .= "Ngày: {$documentDate}\n";
+$message .= "Đơn vị: {$companyName}\n";
+$message .= "Trích yếu: {$summary}\n\n";
+$message .= "Vui lòng truy cập hệ thống Luna để xem chi tiết.";
+
+// Gửi cho user có quyền xem
+sendzalo($userZaloId, $message);
+?>
+
+
+📄 VÍ DỤ: GỬI ĐẾN NHIỀU NGƯỜI
+
+<?php
+require_once 'modules/zalo/service.php';
+
+// Lấy danh sách user từ database
+$users = ['user_id_1', 'user_id_2', 'user_id_3'];
+$message = "Hệ thống sẽ bảo trì vào 22:00 hôm nay.";
+
+foreach ($users as $userId) {
+    sendzalo($userId, $message);
+    usleep(500000); // Delay 0.5s
+}
+?>
+
+
+⚙️ CẤU HÌNH:
+
+File: modules/zalo/config.php
+
+define('ZALO_TOKEN', 'YOUR_TOKEN_HERE');
+
+Token format: bot_id:access_token
+Ví dụ: 1033249594902632569:udrWfKKlgaghqCfmvGgpjVNmTVFiBwDdwNNuxCGtdBbMOifJpjpWFOHMVBOdkbXk
+
+
+🔑 LẤY USER ID:
+
+Cách 1: Qua Webhook (Khuyên dùng)
+- Setup webhook tại: zalo_webhook.php
+- User nhắn tin với bot → Webhook nhận User ID
+- Lưu User ID vào database
+
+Cách 2: User tự cung cấp
+- User nhắn "id" với bot
+- Bot reply User ID
+- User cung cấp cho admin
+
+
+⚠️ LƯU Ý QUAN TRỌNG:
+
+1. User phải FOLLOW bot trước
+2. User phải NHẮN TIN với bot trước khi có thể nhận tin
+3. Chỉ gửi được trong vòng 24H từ tin nhắn cuối của user
+4. Quota: 3000 tin nhắn/tháng (free tier)
+
+
+🔧 API ENDPOINT:
+
+https://bot-api.zapps.me/bot{TOKEN}/sendMessage
+
+Request format (Telegram-style):
+{
+  "chat_id": "user_id",
+  "text": "message"
+}
+
+
+📊 XỬ LÝ LỖI:
+
+// Kiểm tra kết quả gửi
+if (!sendzalo($userId, $message)) {
+    $error = zalo_get_last_error();
+    
+    // Log lỗi
+    error_log("Zalo send failed: {$error}");
+    
+    // Hoặc lưu vào database để retry sau
+    // ...
+}
+
+
+✅ HOÀN TẤT:
+
+Module đã sẵn sàng sử dụng!
+Chỉ cần gọi: sendzalo($userId, $message)
+
+========================================
+Version: 2.0 - Production Ready
+Date: 05/10/2025
+========================================
+
+
+

@@ -1,0 +1,63 @@
+﻿========================================
+ZALO BOT INTEGRATION - HƯỚNG DẪN SỬ DỤNG
+========================================
+70c8847eaf3d46631f2c sang phan
+1. CÁC FILE CẦN THIẾT:
+   - config.php     : Cấu hình token và endpoint
+   - service.php    : Hàm sendzalo() chính
+   - .htaccess      : Bảo mật
+
+2. SỬ DỤNG TRONG CODE:
+
+   <?php
+   require_once 'modules/zalo/service.php';
+   
+   // Gửi tin nhắn
+   sendzalo('user_id', 'Nội dung tin nhắn');
+   
+   // Với kiểm tra kết quả
+   if (sendzalo($userId, $message)) {
+       echo "Gửi thành công!";
+   } else {
+       echo "Lỗi: " . zalo_get_last_error();
+   }
+   ?>
+
+3. VÍ DỤ THÔNG BÁO VĂN BẢN:
+
+   <?php
+   require_once 'modules/zalo/service.php';
+   
+   $message = "📄 Văn bản mới\n\n";
+   $message .= "Số: 123/TB-VP\n";
+   $message .= "Ngày: 05/10/2025\n";
+   $message .= "Đơn vị: Văn phòng UBND\n";
+   $message .= "Trích yếu: Về việc tổ chức hội nghị\n\n";
+   $message .= "Vui lòng truy cập hệ thống để xem chi tiết.";
+   
+   sendzalo($userId, $message);
+   ?>
+
+4. THAY ĐỔI TOKEN:
+   - Mở file: modules/zalo/config.php
+   - Tìm dòng: define('ZALO_TOKEN', '...');
+   - Thay token mới
+
+5. LẤY USER ID:
+   - User phải nhắn tin với bot trước
+   - Setup webhook tại: zalo_webhook.php
+   - Hoặc yêu cầu user cung cấp User ID của họ
+
+6. LƯU Ý:
+   - User phải follow bot trước
+   - User phải nhắn tin với bot trước khi nhận được tin
+   - Chỉ gửi được trong vòng 24h từ tin nhắn cuối của user
+   - Quota: 3000 tin nhắn/tháng (miễn phí)
+
+7. API ENDPOINT:
+   https://bot-api.zapps.me/bot{TOKEN}/sendMessage
+
+========================================
+
+
+
